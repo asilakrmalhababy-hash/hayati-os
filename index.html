@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>حياتي OS | نظام الانضباط والتطور اليومي</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body data-mode="dark" data-theme="obsidian" data-card-style="glass" data-glow="on">
+
+  <!-- Top Header (Clean, Never Truncated) -->
+  <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg-main)]/90 backdrop-blur-lg">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div id="headerRankBadge" class="w-9 h-9 shrink-0"></div>
+        <div class="leading-tight">
+          <div class="text-sm font-extrabold tracking-tight whitespace-nowrap">حياتي OS</div>
+          <div class="flex items-center gap-1.5 text-[10px] text-[var(--text-muted)] whitespace-nowrap">
+            <span id="headerRankText" class="font-bold text-[var(--text-main)]">مبتدئ</span>
+            <span>•</span>
+            <span id="headerLevelText">مستوى ١</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnQuickCrate" class="hidden os-btn-ghost px-2 py-1.5 text-[11px] font-bold flex items-center gap-1 crate-ready" title="صناديق جاهزة">
+          <span>🎁</span><span id="headerCrateCount">0</span>
+        </button>
+        <div class="os-card px-2 py-1.5 flex items-center gap-1 text-[11px] font-bold" title="سلسلة الأيام">
+          <span>🔥</span><span id="headerStreak">0</span>
+        </div>
+        <div class="os-card px-2 py-1.5 flex items-center gap-1 text-[11px] font-bold" title="دروع التجميد">
+          <span>🛡️</span><span id="headerShields">1</span>
+        </div>
+        <button id="btnToggleMode" class="os-btn-ghost w-8 h-8 flex items-center justify-center text-sm" title="تبديل الوضع الليلي والنهاري">
+          <span id="modeToggleIcon">☀️</span>
+        </button>
+        <button id="btnOpenPanic" class="px-2.5 h-8 rounded-xl text-[11px] font-bold bg-rose-500/18 text-rose-400 border border-rose-500/35 hover:bg-rose-500/28 transition flex items-center gap-1" title="طوارئ الكسل">
+          <span>⚡</span><span class="hidden sm:inline">طوارئ</span>
+        </button>
+      </div>
+    </div>
+    <div class="h-1 w-full bg-slate-500/15 overflow-hidden">
+      <div id="headerXpFill" class="h-full bar-fill ml-auto" style="width: 10%"></div>
+    </div>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-3 sm:px-5 pt-4 safe-pb lg:grid lg:grid-cols-[220px_1fr] lg:gap-5">
+
+    <!-- Desktop Sidebar Nav -->
+    <aside class="hidden lg:flex flex-col gap-1.5 sticky top-20 h-fit">
+      <button data-tab="home" class="nav-pill active flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-right"><span>⚔️</span><span>اليوم والزعيم</span></button>
+      <button data-tab="worship" class="nav-pill flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-right"><span>🕌</span><span>الصلاة والأذكار</span></button>
+      <button data-tab="ai" class="nav-pill flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-right"><span>🤖</span><span>المساعد والمستورد</span></button>
+      <button data-tab="books" class="nav-pill flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-right"><span>📚</span><span>القراءة</span></button>
+      <button data-tab="trophies" class="nav-pill flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-right"><span>🏆</span><span>الكؤوس والمرآة</span></button>
+      <button data-tab="settings" class="nav-pill flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-right"><span>⚙️</span><span>الإعدادات والفتح</span></button>
+
+      <div class="os-card p-3 mt-3 space-y-2">
+        <div class="text-xs font-bold text-[var(--accent)]">ملخص الآن</div>
+        <div class="text-xs text-[var(--text-muted)] flex justify-between"><span>مهام مكتملة</span><span id="sideTasksStat" class="text-[var(--text-main)] font-bold">0/0</span></div>
+        <div class="text-xs text-[var(--text-muted)] flex justify-between"><span>صلوات مسجلة</span><span id="sidePrayersStat" class="text-[var(--text-main)] font-bold">0/5</span></div>
+        <div class="text-xs text-[var(--text-muted)] flex justify-between"><span>مجموع XP</span><span id="sideXpStat" class="text-[var(--text-main)] font-bold">0</span></div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="min-w-0 space-y-4">
+
+      <!-- TAB 1: HOME / DAILY COMMAND -->
+      <section id="tab-home" class="tab-pane active space-y-4">
+
+        <!-- Hero Status Banner -->
+        <div class="os-card os-card-glow p-4 sm:p-5 relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div id="heroRankBadge" class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 hero-aura"></div>
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <div id="greetingLine" class="text-lg sm:text-xl font-extrabold tracking-tight">هلا يا أصيل 👋</div>
+                  <span id="heroRankPill" class="text-[10px] px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] font-bold">مبتدئ • برونز</span>
+                </div>
+                <p id="dailyCoachQuote" class="text-xs sm:text-sm text-[var(--text-muted)] leading-snug">خلنا نقفل الأساسيات اليوم بهدوء ونكسر الزعيم.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <button id="btnStartQuickFocus" class="os-btn flex-1 sm:flex-none justify-center px-4 py-2.5 text-xs sm:text-sm flex items-center gap-1.5 shadow-lg">
+                <span>🎯</span><span>وضع التركيز</span>
+              </button>
+              <button id="btnOpenAddTask" class="os-btn-ghost flex-1 sm:flex-none px-4 py-2.5 text-xs sm:text-sm font-bold">+ مهمة جديدة</button>
+            </div>
+          </div>
+
+          <div class="mt-4 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-[var(--text-muted)] font-bold">تقدم الترقية للمستوى القادم</span>
+              <span id="heroXpLabel" class="font-bold text-[var(--accent)] font-mono">0 / 60 XP</span>
+            </div>
+            <div class="h-2.5 bar-track">
+              <div id="heroXpFill" class="h-full bar-fill" style="width: 6%"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
+            <div class="kpi-tile p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] text-[var(--text-muted)]">إنجاز اليوم</div>
+                <div id="kpiCompletion" class="text-xl font-extrabold mt-0.5 text-[var(--accent)]">0%</div>
+              </div>
+              <span class="w-9 h-9 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center text-base">📊</span>
+            </div>
+            <div class="kpi-tile p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] text-[var(--text-muted)]">الصلوات</div>
+                <div id="kpiPrayers" class="text-xl font-extrabold mt-0.5">0 / 5</div>
+              </div>
+              <span class="w-9 h-9 rounded-xl bg-emerald-500/15 flex items-center justify-center text-base">🕌</span>
+            </div>
+            <div class="kpi-tile p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] text-[var(--text-muted)]">ورد القرآن</div>
+                <div id="kpiQuran" class="text-xl font-extrabold mt-0.5">0 / 4</div>
+              </div>
+              <span class="w-9 h-9 rounded-xl bg-sky-500/15 flex items-center justify-center text-base">📖</span>
+            </div>
+            <div class="kpi-tile p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] text-[var(--text-muted)]">XP اليوم</div>
+                <div id="kpiTodayXp" class="text-xl font-extrabold mt-0.5 text-emerald-400">0</div>
+              </div>
+              <span class="w-9 h-9 rounded-xl bg-amber-500/15 flex items-center justify-center text-base">⚡</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Boss Fight -->
+        <div class="os-card boss-card p-4 sm:p-5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-600/30 to-amber-500/20 border border-rose-500/30 flex items-center justify-center text-2xl">👹</div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400">زعيم اليوم</span>
+                  <span id="bossStatusBadge" class="text-[11px] text-[var(--text-muted)]">HP نشط</span>
+                </div>
+                <div id="bossTitle" class="text-sm sm:text-base font-extrabold mt-0.5">إضافة منتجات Original Store للكتالوج</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnHitBoss" class="os-btn px-3 py-1.5 text-xs">ضربة (-25 HP)</button>
+              <button id="btnEditBoss" class="os-btn-ghost px-2.5 py-1.5 text-xs">تغيير</button>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-[var(--text-muted)]">صحة الزعيم</span>
+              <span id="bossHpText" class="font-bold text-rose-400">100 / 100 HP</span>
+            </div>
+            <div class="h-3 bar-track">
+              <div id="bossHpBar" class="h-full transition-all duration-500" style="width:100%; background: linear-gradient(90deg, #ef4444, #f59e0b);"></div>
+            </div>
+            <div class="text-[11px] text-[var(--text-muted)] mt-1.5">كل مهمة تكملها تضرب الزعيم تلقائياً، ولما يطيح تكسب صندوق غنائم + 150 XP.</div>
+          </div>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1">
+          <button data-cat="الكل" class="cat-filter active os-btn-ghost px-3 py-1.5 text-xs whitespace-nowrap font-bold border-[var(--accent)] text-[var(--accent)]">الكل</button>
+          <button data-cat="صلاة" class="cat-filter os-btn-ghost px-3 py-1.5 text-xs whitespace-nowrap">🕌 صلاة</button>
+          <button data-cat="قرآن" class="cat-filter os-btn-ghost px-3 py-1.5 text-xs whitespace-nowrap">📖 قرآن</button>
+          <button data-cat="أذكار" class="cat-filter os-btn-ghost px-3 py-1.5 text-xs whitespace-nowrap">📿 أذكار</button>
+          <button data-cat="محل" class="cat-filter os-btn-ghost px-3 py-1.5 text-xs whitespace-nowrap">🏪 محل</button>
+          <button data-cat="تنظيف" class="cat-filter os-btn-ghost px-3 py-1.5 text-xs whitespace-nowrap">🧹 تنظيف</button>
+          <button data-cat="قراءة" class="cat-filter os-btn-ghost px-3 py-1.5 text-xs whitespace-nowrap">📚 قراءة</button>
+          <button data-cat="دراسة" class="cat-filter os-btn-ghost px-3 py-1.5 text-xs whitespace-nowrap">💻 دراسة وتطوير</button>
+        </div>
+
+        <!-- Tasks List -->
+        <div class="space-y-2.5" id="tasksList"></div>
+
+        <!-- End of Day Summary -->
+        <div class="os-card p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold">مراجعة آخر اليوم وبداية جديدة</div>
+            <div class="text-xs text-[var(--text-muted)]">يسجل إحصائية اليوم في السجل الأسبوعي ويصفر المهام المتكررة ليوم جديد.</div>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnOpenNightReview" class="os-btn-ghost px-3.5 py-2 text-xs font-bold">🌙 ملخص الليلة</button>
+            <button id="btnNewDayReset" class="os-btn px-3.5 py-2 text-xs">بدء يوم جديد</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: WORSHIP (PRAYERS, QURAN, ADHKAR) -->
+      <section id="tab-worship" class="tab-pane space-y-4">
+        <!-- Sana'a Flexible Prayer Times -->
+        <div class="os-card os-card-glow p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold">🕌 متابع الصلوات المرن — صنعاء</h2>
+              <p id="prayerSourceLabel" class="text-xs text-[var(--text-muted)]">توقيت أم القرى • متابعة مرنة بدون ضغط</p>
+            </div>
+            <button id="btnRefreshPrayers" class="os-btn-ghost px-3 py-1.5 text-xs">🔄 تحديث الأوقات</button>
+          </div>
+          <div id="prayersGrid" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Quran Tracker -->
+        <div class="os-card p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-extrabold">📖 ورد القرآن الكريم</h2>
+              <p class="text-xs text-[var(--text-muted)]">احفظ مكانك وتابع سلسلتك اليومية</p>
+            </div>
+            <span id="quranStreakBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400">سلسلة: 0 يوم</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
+            <label class="block text-xs">
+              <span class="text-[var(--text-muted)] block mb-1">اسم السورة الحالية</span>
+              <input id="quranSurahInput" type="text" class="w-full rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] px-3 py-2 text-sm outline-none focus:border-[var(--accent)]" placeholder="مثال: البقرة" />
+            </label>
+            <label class="block text-xs">
+              <span class="text-[var(--text-muted)] block mb-1">رقم الآية</span>
+              <input id="quranAyahInput" type="number" min="1" class="w-full rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] px-3 py-2 text-sm outline-none focus:border-[var(--accent)]" />
+            </label>
+            <label class="block text-xs">
+              <span class="text-[var(--text-muted)] block mb-1">هدف الصفحات اليوم</span>
+              <input id="quranGoalInput" type="number" min="1" max="100" class="w-full rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] px-3 py-2 text-sm outline-none focus:border-[var(--accent)]" />
+            </label>
+          </div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span id="quranProgressText" class="text-[var(--text-muted)]">قرأت اليوم 0 من 4 صفحات</span>
+            <span id="quranTotalText" class="font-bold text-[var(--accent)]">الإجمالي: 0 صفحة</span>
+          </div>
+          <div class="h-2.5 bar-track mb-3">
+            <div id="quranProgressBar" class="h-full bar-fill" style="width:0%"></div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnAddQuranPage" class="os-btn px-4 py-2 text-xs sm:text-sm">+ صفحة واحدة (+20 XP)</button>
+            <button id="btnSaveQuranMark" class="os-btn-ghost px-3.5 py-2 text-xs font-bold">حفظ العلامة</button>
+          </div>
+        </div>
+
+        <!-- Digital Tasbeeh & Daily Adhkar -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="os-card p-4 sm:p-5 text-center space-y-3">
+            <h3 class="text-base font-extrabold">📿 السبحة الإلكترونية</h3>
+            <div class="flex flex-wrap justify-center gap-1.5" id="tasbeehPhrases"></div>
+            <button id="btnTasbeehTap" class="mx-auto w-36 h-36 rounded-full border-4 border-[var(--accent)] bg-[var(--accent-soft)] flex flex-col items-center justify-center active:scale-95 transition select-none shadow-lg">
+              <span id="tasbeehCount" class="text-4xl font-extrabold text-[var(--accent)]">0</span>
+              <span id="tasbeehTargetLabel" class="text-[11px] text-[var(--text-muted)] mt-1">الهدف: 33</span>
+            </button>
+            <div class="flex justify-center gap-2">
+              <button id="btnTasbeehReset" class="os-btn-ghost px-3 py-1.5 text-xs">تصفير العداد</button>
+              <span class="os-card px-3 py-1.5 text-xs">اليوم: <b id="tasbeehTotalToday">0</b></span>
+            </div>
+          </div>
+
+          <div class="os-card p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-extrabold">🌅 قائمة الأذكار اليومية</h3>
+              <button id="btnAddCustomDhikr" class="os-btn-ghost px-2.5 py-1 text-xs">+ ذكر</button>
+            </div>
+            <div id="adhkarChecklist" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: AI COMPANION & MAGIC IMPORTER -->
+      <section id="tab-ai" class="tab-pane space-y-4">
+
+        <!-- AI Companion Chat -->
+        <div class="os-card os-card-glow p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold">🤖 رفيقك الذكي</h2>
+              <p id="aiPersonaDesc" class="text-xs text-[var(--text-muted)]">الشخصية النشطة: الصديق التحفيزي (يعمل أوفلاين + يدعم مفتاح API)</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnAiFocusTrigger" class="os-btn px-3 py-1.5 text-xs">🎯 فعّل التركيز</button>
+              <button id="btnTestActionNotif" class="os-btn-ghost px-2.5 py-1.5 text-[11px] font-bold">🔔 إشعار تفاعلي</button>
+              <span id="aiModeBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 font-bold">عقل محلي ذكي</span>
+            </div>
+          </div>
+
+          <!-- Procrastination Radar Banner -->
+          <div id="radarBox" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs flex flex-wrap items-center justify-between gap-2">
+            <div id="radarText" class="text-rose-300 font-bold"></div>
+            <button id="btnRadarFocus" class="px-2.5 py-1 rounded-lg bg-rose-500 text-white font-bold text-[11px]">ابدأ 5 دقائق الآن</button>
+          </div>
+
+          <!-- Chat History -->
+          <div id="chatMessages" class="h-64 sm:h-72 overflow-y-auto custom-scroll rounded-xl bg-[var(--bg-elevated)]/60 border border-[var(--border)] p-3 space-y-2.5"></div>
+
+          <!-- Quick Prompts -->
+          <div class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1">
+            <button data-qprompt="السلام عليكم كيف الحال؟" class="quick-ai os-btn-ghost px-2.5 py-1.5 text-xs whitespace-nowrap">👋 كيف الحال؟</button>
+            <button data-qprompt="كيف مستواي وتقدمي اليوم؟" class="quick-ai os-btn-ghost px-2.5 py-1.5 text-xs whitespace-nowrap">📈 كيف مستواي؟</button>
+            <button data-qprompt="إيش الصلوات الناقصة؟" class="quick-ai os-btn-ghost px-2.5 py-1.5 text-xs whitespace-nowrap">🕌 تفقد صلواتي</button>
+            <button data-qprompt="أعطني جملة تحفيزية قوية" class="quick-ai os-btn-ghost px-2.5 py-1.5 text-xs whitespace-nowrap">🔥 حفزني</button>
+            <button data-qprompt="رتب لي أولوية الآن" class="quick-ai os-btn-ghost px-2.5 py-1.5 text-xs whitespace-nowrap">⚡ أولوية الآن</button>
+          </div>
+
+          <!-- Chat Input -->
+          <form id="aiChatForm" class="flex gap-2">
+            <input id="aiChatInput" type="text" class="flex-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)]" placeholder="اكتب له أي شيء عن يومك أو اطلب منه خطة..." />
+            <button type="submit" class="os-btn px-4 py-2.5 text-sm shrink-0">إرسال</button>
+          </form>
+        </div>
+
+        <!-- Magic AI Schedule Importer -->
+        <div class="os-card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold">✨ المستورد السحري للجدول</h3>
+              <p class="text-xs text-[var(--text-muted)]">انسخ قالب الأوامر لأي ذكاء اصطناعي، والصق الرد هنا ليتحول جدول كامل بضغطة زر.</p>
+            </div>
+            <button id="btnCopyAiPrompt" class="os-btn-ghost px-3 py-1.5 text-xs font-bold">📋 انسخ قالب الأوامر</button>
+          </div>
+
+          <textarea id="magicImportInput" rows="5" class="w-full rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] p-3 text-xs font-mono outline-none focus:border-[var(--accent)]" dir="auto" placeholder='مثال JSON أو سطر لكل مهمة:
+05:30 | أذكار الصباح وورد القرآن | قرآن | متوسط | 40
+09:00 | ترتيب المحل وتنظيف الواجهة | محل | عادي | 30
+16:00 | مذاكرة خوارزميات وتشفير | دراسة | صعب | 60'></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="flex items-center gap-2 text-xs text-[var(--text-muted)] cursor-pointer">
+              <input id="importReplaceToggle" type="checkbox" class="accent-amber-500" />
+              <span>استبدال المهام الحالية (بدل الإضافة فوقها)</span>
+            </label>
+            <div class="flex gap-2">
+              <button id="btnFillSampleImport" class="os-btn-ghost px-3 py-2 text-xs">تجربة نص جاهز</button>
+              <button id="btnParseMagicImport" class="os-btn px-4 py-2 text-xs sm:text-sm">⚡ حوّل لجدول الآن</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: BOOKS -->
+      <section id="tab-books" class="tab-pane space-y-4">
+        <div class="os-card os-card-glow p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold">📚 مكتبة القراءة</h2>
+              <p class="text-xs text-[var(--text-muted)]">تابع صفحات كتبك واجمع اقتباساتك وأفكارك</p>
+            </div>
+            <button id="btnOpenAddBook" class="os-btn px-3.5 py-2 text-xs">+ إضافة كتاب</button>
+          </div>
+          <div id="booksList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: TROPHIES, LOOT CRATES & FUTURE MIRROR -->
+      <section id="tab-trophies" class="tab-pane space-y-4">
+        <!-- Loot Crates & Weekly Chart -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="os-card os-card-glow p-4 sm:p-5 flex flex-col justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold">🎁 صناديق الغنائم اليومية</h2>
+              <p class="text-xs text-[var(--text-muted)] mt-1">اكسب صناديق عند الترقية أو هزيمة الزعيم أو إقفال يومك بنسبة 80% فأكثر.</p>
+            </div>
+            <div class="flex items-center justify-between rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] p-4">
+              <div>
+                <div class="text-xs text-[var(--text-muted)]">الصناديق المتوفرة</div>
+                <div id="crateCountBig" class="text-3xl font-extrabold text-[var(--accent)]">0</div>
+              </div>
+              <button id="btnOpenCrate" class="os-btn px-5 py-3 text-sm">افتح صندوق</button>
+            </div>
+          </div>
+
+          <div class="os-card p-4 sm:p-5 space-y-3">
+            <h2 class="text-base font-extrabold">📈 إحصائيات آخر 7 أيام</h2>
+            <div id="weeklyChart" class="h-32 flex items-end justify-between gap-2 pt-4"></div>
+          </div>
+        </div>
+
+        <!-- Compound Effect Mirror -->
+        <div class="os-card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold">🔮 مرآة المستقبل (أثرك التراكمي)</h2>
+              <p class="text-xs text-[var(--text-muted)]">شوف لو التزمت على وتيرتك الحالية وين بتوصل!</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button data-days="30" class="mirror-btn os-btn-ghost px-2.5 py-1 text-xs font-bold">30 يوم</button>
+              <button data-days="90" class="mirror-btn os-btn-ghost px-2.5 py-1 text-xs font-bold border-[var(--accent)] text-[var(--accent)]">90 يوم</button>
+              <button data-days="365" class="mirror-btn os-btn-ghost px-2.5 py-1 text-xs font-bold">سنة</button>
+            </div>
+          </div>
+          <div id="mirrorStats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <!-- Trophy Cabinet -->
+        <div class="os-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-extrabold">🏆 خزانة الأوسمة والكؤوس</h2>
+            <span id="trophyProgressText" class="text-xs text-[var(--accent)] font-bold">0 / 8 مفتوح</span>
+          </div>
+          <div id="trophyGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: UNLOCKABLE SETTINGS (Redesigned Luxury Layout) -->
+      <section id="tab-settings" class="tab-pane space-y-4">
+
+        <!-- Instant Light / Dark Mode Card -->
+        <div class="os-card os-card-glow p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold">🌓 وضع العرض (ليلي / نهاري)</h2>
+              <p class="text-xs text-[var(--text-muted)] mt-0.5">متاح فوراً بدون شروط — يتوافق مع جميع الثيمات</p>
+            </div>
+            <div class="flex p-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] gap-1 shrink-0">
+              <button data-mode-pick="dark" class="mode-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">🌙 ليلي</button>
+              <button data-mode-pick="light" class="mode-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">☀️ نهاري</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8 Luxury Accent Themes -->
+        <div class="os-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold">🎨 ألوان وثيمات فاخرة</h2>
+            <span id="themesUnlockedBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">1 / 8 مفتوح</span>
+          </div>
+          <div id="themesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <!-- Style & Sleek Toggle Switches -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="os-card p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-extrabold">✨ الشكل والمؤثرات</h3>
+            <div id="cardStylesList" class="space-y-2"></div>
+            <div class="pt-3 border-t border-[var(--border)] space-y-3">
+              <div class="flex items-center justify-between gap-3 text-xs">
+                <div>
+                  <div class="font-bold">إضاءة النيون للبطاقات</div>
+                  <div class="text-[10px] text-[var(--text-muted)]">هالة ناعمة بلون الثيم المختار</div>
+                </div>
+                <label class="ios-switch"><input id="toggleGlow" type="checkbox" /><span class="ios-slider"></span></label>
+              </div>
+              <div class="flex items-center justify-between gap-3 text-xs">
+                <div>
+                  <div class="font-bold">أصوات النقر والإنجاز</div>
+                  <div class="text-[10px] text-[var(--text-muted)]">مؤثرات Web Audio خفيفة</div>
+                </div>
+                <label class="ios-switch"><input id="toggleSound" type="checkbox" /><span class="ios-slider"></span></label>
+              </div>
+              <div class="flex items-center justify-between gap-3 text-xs">
+                <div>
+                  <div class="font-bold">التركيز المتشدد</div>
+                  <div class="text-[10px] text-[var(--text-muted)]">ينبهك إذا خرجت من التطبيق أثناء التركيز</div>
+                </div>
+                <label class="ios-switch"><input id="toggleHardcore" type="checkbox" /><span class="ios-slider"></span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="os-card p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-extrabold">🧠 شخصيات الذكاء الاصطناعي</h3>
+            <div id="personasList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Optional Live AI API Key -->
+        <div class="os-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold">🔑 ربط ذكاء اصطناعي سحابي (اختياري)</h3>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-bold">آمن محلياً</span>
+          </div>
+          <p class="text-xs text-[var(--text-muted)]">مفتاحك يُخزن في متصفحك فقط ولا ينرفع لأي مكان. بدونه يشتغل العقل المحلي أوفلاين.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select id="aiProviderSelect" class="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] px-3 py-2.5 text-xs outline-none">
+              <option value="local">عقل محلي ذكي (أوفلاين)</option>
+              <option value="gemini">Google Gemini API</option>
+              <option value="openai">OpenAI / DeepSeek متوافق</option>
+            </select>
+            <input id="aiApiKeyInput" type="password" class="sm:col-span-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] px-3 py-2.5 text-xs outline-none" placeholder="الصق مفتاح API هنا (اختياري)" />
+          </div>
+          <button id="btnSaveAiSettings" class="os-btn px-4 py-2 text-xs">حفظ إعدادات الذكاء</button>
+        </div>
+
+        <!-- Backup & Preview Tools -->
+        <div class="os-card p-4 sm:p-5 space-y-3">
+          <h3 class="text-base font-extrabold">💾 النسخ الاحتياطي والتجربة</h3>
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+            <button id="btnExportJson" class="os-btn-ghost px-3 py-2.5 text-xs font-bold">📤 تصدير نسخة</button>
+            <label class="os-btn-ghost px-3 py-2.5 text-xs font-bold cursor-pointer text-center">
+              📥 استيراد نسخة
+              <input id="inputImportJson" type="file" accept=".json" class="hidden" />
+            </label>
+            <button id="btnDemoBoost" class="os-btn-ghost px-3 py-2.5 text-xs font-bold text-amber-400">🧪 تعزيز +300 XP</button>
+            <button id="btnResetAllData" class="os-btn-ghost px-3 py-2.5 text-xs font-bold text-rose-400">🗑️ تصفير الكل</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation with Smooth Fade Backdrop -->
+  <div class="lg:hidden fixed bottom-0 left-0 right-0 h-20 bottom-dock-wrap pointer-events-none z-20"></div>
+  <nav class="lg:hidden fixed bottom-2.5 left-2.5 right-2.5 z-30 rounded-2xl floating-dock px-2 py-1.5">
+    <div class="grid grid-cols-6 gap-1 max-w-lg mx-auto">
+      <button data-tab="home" class="nav-pill active flex flex-col items-center py-1.5 text-[10px]"><span class="text-base">⚔️</span><span>اليوم</span></button>
+      <button data-tab="worship" class="nav-pill flex flex-col items-center py-1.5 text-[10px]"><span class="text-base">🕌</span><span>العبادة</span></button>
+      <button data-tab="ai" class="nav-pill flex flex-col items-center py-1.5 text-[10px]"><span class="text-base">🤖</span><span>الذكاء</span></button>
+      <button data-tab="books" class="nav-pill flex flex-col items-center py-1.5 text-[10px]"><span class="text-base">📚</span><span>القراءة</span></button>
+      <button data-tab="trophies" class="nav-pill flex flex-col items-center py-1.5 text-[10px]"><span class="text-base">🏆</span><span>الكؤوس</span></button>
+      <button data-tab="settings" class="nav-pill flex flex-col items-center py-1.5 text-[10px]"><span class="text-base">⚙️</span><span>إعدادات</span></button>
+    </div>
+  </nav>
+
+  <!-- Fullscreen Focus Overlay -->
+  <div id="focusOverlay" class="hidden fixed inset-0 z-50 bg-[#050811]/97 backdrop-blur-xl flex flex-col items-center justify-center p-5 text-center">
+    <div class="max-w-sm w-full space-y-5">
+      <div class="text-xs font-bold px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] inline-block">🎯 وضع التركيز العميق • مكافأة 2× XP</div>
+      <div id="focusTaskTitle" class="text-xl font-extrabold">جلسة تركيز</div>
+
+      <div class="relative w-52 h-52 mx-auto flex items-center justify-center">
+        <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,0.1)" stroke-width="7" fill="none"></circle>
+          <circle id="focusRingCircle" cx="60" cy="60" r="52" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" fill="none" stroke-dasharray="326.7" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center">
+          <span id="focusTimerDisplay" class="text-4xl font-extrabold font-mono">25:00</span>
+          <span id="focusWarnText" class="text-[11px] text-rose-400 mt-1 h-4"></span>
+        </div>
+      </div>
+
+      <div class="flex justify-center gap-1.5">
+        <button data-min="2" class="focus-dur os-btn-ghost px-2.5 py-1 text-xs">2 د</button>
+        <button data-min="5" class="focus-dur os-btn-ghost px-2.5 py-1 text-xs">5 د</button>
+        <button data-min="15" class="focus-dur os-btn-ghost px-2.5 py-1 text-xs">15 د</button>
+        <button data-min="25" class="focus-dur os-btn-ghost px-2.5 py-1 text-xs border-[var(--accent)] text-[var(--accent)]">25 د</button>
+        <button data-min="45" class="focus-dur os-btn-ghost px-2.5 py-1 text-xs">45 د</button>
+      </div>
+
+      <div class="flex justify-center gap-2">
+        <button id="btnFocusToggle" class="os-btn px-6 py-2.5 text-sm">ابدأ</button>
+        <button id="btnFocusNoise" class="os-btn-ghost px-3.5 py-2.5 text-xs">🌧️ صوت هادئ</button>
+        <button id="btnFocusCompleteNow" class="os-btn-ghost px-3.5 py-2.5 text-xs text-emerald-400">✓ أنهيت</button>
+      </div>
+      <button id="btnFocusClose" class="text-xs text-[var(--text-muted)] underline pt-2">إغلاق وضع التركيز</button>
+    </div>
+  </div>
+
+  <!-- Reusable Modal -->
+  <div id="appModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="os-card w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTitle" class="text-base font-extrabold"></h3>
+        <button id="modalCloseBtn" class="os-btn-ghost px-2.5 py-1 text-xs">✕</button>
+      </div>
+      <div id="modalBody" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Smart Interactive Action Notification (Reply with Buttons directly!) -->
+  <div id="actionNotifWrap" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[55] w-[94%] max-w-md transition-all">
+    <div class="os-card os-card-glow p-3.5 shadow-2xl border border-[var(--accent)]/45 space-y-2.5 bg-[var(--bg-card-solid)]/95 backdrop-blur-xl">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-start gap-2.5 min-w-0">
+          <div id="actionNotifIcon" class="w-9 h-9 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center text-lg shrink-0">🤖</div>
+          <div class="min-w-0">
+            <div id="actionNotifTitle" class="text-xs font-extrabold text-[var(--accent)]">تذكير ذكي من رفيقك</div>
+            <div id="actionNotifMsg" class="text-xs text-[var(--text-main)] leading-snug mt-0.5"></div>
+          </div>
+        </div>
+        <button id="btnDismissActionNotif" class="text-xs text-[var(--text-muted)] px-1.5 py-0.5">✕</button>
+      </div>
+      <div id="actionNotifButtons" class="flex flex-wrap gap-1.5"></div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
