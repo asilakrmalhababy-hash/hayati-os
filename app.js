@@ -106,6 +106,20 @@ const STORAGE_KEY = 'hayati_os_v1_state';
         target: 33,
         totalToday: 0
       },
+      quranFontSize: 20,
+      lastSurahNum: 1,
+      duas: [
+        { id: 'du1', cat: 'اليوم والبركة', text: 'اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً.' },
+        { id: 'du2', cat: 'اليوم والبركة', text: 'اللهم بارك لي في وقتي وجهدي ومالي، ووفقني لما تحب وترضى.' },
+        { id: 'du3', cat: 'الرزق والعمل', text: 'اللهم اكفني بحلالك عن حرامك، وأغنني بفضلك عمن سواك.' },
+        { id: 'du4', cat: 'الرزق والعمل', text: 'اللهم ارزقني رزقاً حلالاً طيباً مباركاً فيه من حيث لا أحتسب.' },
+        { id: 'du5', cat: 'الهم والسكينة', text: 'يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين.' },
+        { id: 'du6', cat: 'الهم والسكينة', text: 'لا إله إلا أنت سبحانك إني كنت من الظالمين.' },
+        { id: 'du7', cat: 'العلم والدراسة', text: 'رب اشرح لي صدري ويسر لي أمري واحلل عقدة من لساني يفقهوا قولي.' },
+        { id: 'du8', cat: 'العلم والدراسة', text: 'اللهم علمني ما ينفعني، وانفعني بما علمتني، وزدني علماً.' },
+        { id: 'du9', cat: 'الاستغفار', text: 'أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه.' },
+        { id: 'du10', cat: 'قبل النوم', text: 'باسمك اللهم أموت وأحيا.' }
+      ],
       adhkar: [
         { id: 'd1', title: 'أذكار الصباح', done: false },
         { id: 'd2', title: 'أذكار ما بعد الصلاة', done: false },
@@ -682,6 +696,64 @@ const STORAGE_KEY = 'hayati_os_v1_state';
           return `${tonePrefix}قدامك الحين ${pendingTasks.length} مهام باقية. أنصحك تبدأ بـ "${pendingTasks[0].title}" لأنها أهم شيء قدامك، وتقدر تضغط زر التركيز فوق ونخلصها سوى.`;
         }
         return `${tonePrefix}والله ما باقي عليك ولا شيء! أنجزت الكل ما شاء الله. روح ارتاح أو اقرأ لك كم صفحة بهدوء.`;
+      }
+
+      // Morning / Evening / Goodnight
+      if (m.includes('صباح') || m.includes('صباحو')) {
+        return `${tonePrefix}صباح النور والسرور يا أصيل! يوم جديد وفرصة جديدة. لا تنس أذكار الصباح وصلاة الفجر، وبعدها خلنا نضرب أول مهمة!`;
+      }
+      if (m.includes('مساء')) {
+        return `${tonePrefix}مساء الخير والبركة! كيف كان شغلك اليوم؟ خلنا نشيك على صلواتك ومهامك قبل ما يخلص اليوم.`;
+      }
+      if (m.includes('تصبح') || m.includes('بانام') || m.includes('بنام') || m.includes('نعسان') || m.includes('نوم')) {
+        return `${tonePrefix}وإنت من أهل الخير يا أصيل! قبل ما تنام لا تنس أذكار قبل النوم، ولو في صلاة ما سجلتها طمني عليها. نوم العافية!`;
+      }
+
+      // Busy at shop / Market / Work
+      if (m.includes('محل') || m.includes('زحمه') || m.includes('زحمة') || m.includes('زبائن') || m.includes('شغل') || m.includes('مشغول')) {
+        return `${tonePrefix}الله يرزقك ويبارك لك في المحل ورزقك! وقت الزحمة لا تضغط على نفسك، بس لا تفوت الصلاة أول ما تلقى 5 دقائق فاضية، والباقي يلحق.`;
+      }
+
+      // Study / Exam / University
+      if (m.includes('اختبار') || m.includes('امتحان') || m.includes('جامعة') || m.includes('مذاكرة') || m.includes('مذاكره') || m.includes('دراسة') || m.includes('كود') || m.includes('برمجة')) {
+        return `${tonePrefix}بالتوفيق في دراستك وبرمجتك يا هندسة! ابدأ بجلسة تركيز 25 دقيقة بس وبدون مشتتات، واقرأ دعاء طلب العلم من قسم العبادة قبل ما تبدأ.`;
+      }
+
+      // Dua request
+      if (m.includes('دعاء') || m.includes('ادعية') || m.includes('أدعية')) {
+        return `${tonePrefix}أضفت لك مكتبة أدعية كاملة داخل قسم "العبادة"! جرب تقرأ الآن: "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين."`;
+      }
+
+      // Happy / Excited / Proud
+      if (m.includes('فرحان') || m.includes('مبسوط') || m.includes('متحمس') || m.includes('سعيد') || m.includes('الحمدلله')) {
+        return `${tonePrefix}الله يديمها عليك فرحة وحماس! استغل الطاقة الحلوة هذه الآن وأنجز أصعب مهمة أو اضرب الزعيم اليوم!`;
+      }
+
+      // Stressed / Down / Upset
+      if (m.includes('متضايق') || m.includes('حزين') || m.includes('ضايق') || m.includes('مهموم') || m.includes('زهقت') || m.includes('مضغوط')) {
+        return `${tonePrefix}سلامتك من الضيقة يا أصيل. خذ نفس عميق وهدّي بالك، وادخل مكتبة الأدعية اقرأ دعاء الهم والسكينة، وكل شيء بيهون بإذن الله. تحب نسولف أو ناخذ راحة؟`;
+      }
+
+      // Wisdom / Advice / Quote
+      if (m.includes('حكمة') || m.includes('حكمه') || m.includes('نصيحة') || m.includes('نصيحه') || m.includes('انصحني')) {
+        return pick([
+          `${tonePrefix}اللي يصنع الفرق مو الحماس الكبير اللي يطفي بعد يومين، بل العادة الصغيرة اللي تداوم عليها كل يوم.`,
+          `${tonePrefix}لا تقارن بدايتك بموسم غيرك. قارن يومك بأمسك، وإذا زدت 1% فقط فأنت كسبان.`,
+          `${tonePrefix}لو شغلتك الدنيا عن كل شيء، لا تشغلك عن صلاتك؛ لأنها اللي ترتب لك الباقي.`
+        ]);
+      }
+
+      // God bless / Sweet talk
+      if (m.includes('يسعدك') || m.includes('يوفقك') || m.includes('حبيبي') || m.includes('يا وحش') || m.includes('اسطورة') || m.includes('أسطورة')) {
+        return pick([
+          `${tonePrefix}آمين وياك يا غالي! إنت الأسطورة الحقيقية لأنك ما تترك يومك يمشي عشوائي.`,
+          `${tonePrefix}تسلم لي يا حبيبي، دايماً جاهز أوقف معك!`
+        ]);
+      }
+
+      // What did you say / Repeat / Don't understand
+      if (m.includes('ما فهمت') || m.includes('عيد') || m.includes('ايش قلت') || m.includes('وش قلت')) {
+        return `${tonePrefix}أقصد إنك لو تبي نبدأ بشيء سهل الحين: اسألني "كيف مستواي؟" أو "تفقد صلواتي" أو "وش باقي عليّ؟" وأنا أرد عليك فوراً.`;
       }
 
       // Natural fallback conversational reply
@@ -1555,3 +1627,126 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
+
+
+// === LIVE QURAN READER (114 Surahs) & DUAS LIBRARY ===
+const SURAH_NAMES = [
+  'الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس',
+  'هود','يوسف','الرعد','إبراهيم','الحجر','النحل','الإسراء','الكهف','مريم','طه',
+  'الأنبياء','الحج','المؤمنون','النور','الفرقان','الشعراء','النمل','القصص','العنكبوت','الروم',
+  'لقمان','السجدة','الأحزاب','سبأ','فاطر','يس','الصافات','ص','الزمر','غافر',
+  'فصلت','الشورى','الزخرف','الدخان','الجاثية','الأحقاف','محمد','الفتح','الحجرات','ق',
+  'الذاريات','الطور','النجم','القمر','الرحمن','الواقعة','الحديد','المجادلة','الحشر','الممتحنة',
+  'الصف','الجمعة','المنافقون','التغابن','الطلاق','التحريم','الملك','القلم','الحاقة','المعارج',
+  'نوح','الجن','المزمل','المدثر','القيامة','الإنسان','المرسلات','النبأ','النازعات','عبس',
+  'التكوير','الانفطار','المطففين','الانشقاق','البروج','الطارق','الأعلى','الغاشية','الفجر','البلد',
+  'الشمس','الليل','الضحى','الشرح','التين','العلق','القدر','البينة','الزلزلة','العاديات',
+  'القارعة','التكاثر','العصر','الهمزة','الفيل','قريش','الماعون','الكوثر','الكافرون','النصر',
+  'المسد','الإخلاص','الفلق','الناس'
+];
+
+let activeDuaCat = 'الكل';
+
+function initQuranSelect() {
+  const sel = document.getElementById('quranSurahSelect');
+  if (!sel || sel.options.length > 0) return;
+  sel.innerHTML = SURAH_NAMES.map((name, i) => `<option value="${i + 1}">${i + 1}. سورة ${name}</option>`).join('');
+  sel.value = String(state.lastSurahNum || 1);
+}
+
+async function loadSurahText(num) {
+  const box = document.getElementById('quranReaderBox');
+  const meta = document.getElementById('quranReaderMeta');
+  if (!box) return;
+  box.style.fontSize = (state.quranFontSize || 20) + 'px';
+  box.innerHTML = '<div class="text-xs text-[var(--text-muted)] text-center py-6">جاري تحميل السورة...</div>';
+  try {
+    const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/quran-uthmani`);
+    const data = await res.json();
+    const surah = data?.data;
+    if (!surah || !surah.ayahs) throw new Error('invalid');
+    state.lastSurahNum = Number(num);
+    state.quran.surah = SURAH_NAMES[num - 1] || surah.name;
+    saveState();
+    if (meta) {
+      meta.textContent = `${surah.name} • ${surah.numberOfAyahs} آية`;
+      meta.classList.remove('hidden');
+    }
+    const ayahsHtml = surah.ayahs.map(a =>
+      `<span>${escapeHtml(a.text)}</span> <span class="inline-flex items-center justify-center text-xs font-bold px-1.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] mx-0.5">${a.numberInSurah}</span>`
+    ).join(' ');
+    box.innerHTML = ayahsHtml;
+    addXp(5, `فتح سورة ${SURAH_NAMES[num - 1]}`);
+  } catch (e) {
+    box.innerHTML = '<div class="text-xs text-rose-400 text-center py-6">تعذر تحميل نص السورة. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.</div>';
+  }
+}
+
+function renderDuas() {
+  const bar = document.getElementById('duaCatsBar');
+  const list = document.getElementById('duasList');
+  if (!bar || !list) return;
+  if (!Array.isArray(state.duas)) state.duas = [];
+  const cats = ['الكل', ...new Set(state.duas.map(d => d.cat))];
+  bar.innerHTML = cats.map(c =>
+    `<button data-dua-cat="${escapeHtml(c)}" class="os-btn-ghost px-3 py-1.5 text-xs whitespace-nowrap font-bold ${activeDuaCat === c ? 'border-[var(--accent)] text-[var(--accent)]' : ''}">${escapeHtml(c)}</button>`
+  ).join('');
+  bar.querySelectorAll('[data-dua-cat]').forEach(b => b.onclick = () => {
+    activeDuaCat = b.dataset.duaCat;
+    renderDuas();
+  });
+
+  const filtered = activeDuaCat === 'الكل' ? state.duas : state.duas.filter(d => d.cat === activeDuaCat);
+  list.innerHTML = filtered.map(d => `
+    <div class="rounded-xl bg-[var(--bg-elevated)]/65 border border-[var(--border)] p-3.5 space-y-2">
+      <div class="text-sm leading-relaxed font-semibold">${escapeHtml(d.text)}</div>
+      <div class="flex items-center justify-between text-[10px]">
+        <span class="px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] font-bold">${escapeHtml(d.cat)}</span>
+        <div class="flex items-center gap-1.5">
+          <button data-copy-dua="${d.id}" class="os-btn-ghost px-2 py-1 text-[10px]">نسخ</button>
+          <button data-read-dua="${d.id}" class="os-btn px-2.5 py-1 text-[10px]">قرأته (+5 XP)</button>
+          <button data-del-dua="${d.id}" class="os-btn-ghost px-2 py-1 text-[10px] text-rose-400">✕</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  list.querySelectorAll('[data-copy-dua]').forEach(b => b.onclick = () => {
+    const d = state.duas.find(x => x.id === b.dataset.copyDua);
+    if (d) copyTextSafe(d.text);
+  });
+  list.querySelectorAll('[data-read-dua]').forEach(b => b.onclick = () => {
+    addXp(5, 'قراءة دعاء');
+  });
+  list.querySelectorAll('[data-del-dua]').forEach(b => b.onclick = () => {
+    state.duas = state.duas.filter(x => x.id !== b.dataset.delDua);
+    saveState(); renderDuas();
+  });
+}
+
+const btnLoadSurah = document.getElementById('btnLoadSurah');
+if (btnLoadSurah) btnLoadSurah.onclick = () => loadSurahText(Number(document.getElementById('quranSurahSelect').value) || 1);
+const btnFPlus = document.getElementById('btnQuranFontPlus');
+if (btnFPlus) btnFPlus.onclick = () => { state.quranFontSize = Math.min(34, (state.quranFontSize || 20) + 2); document.getElementById('quranReaderBox').style.fontSize = state.quranFontSize + 'px'; saveState(); };
+const btnFMinus = document.getElementById('btnQuranFontMinus');
+if (btnFMinus) btnFMinus.onclick = () => { state.quranFontSize = Math.max(14, (state.quranFontSize || 20) - 2); document.getElementById('quranReaderBox').style.fontSize = state.quranFontSize + 'px'; saveState(); };
+
+const btnAddDua = document.getElementById('btnAddCustomDua');
+if (btnAddDua) btnAddDua.onclick = () => {
+  showModal('إضافة دعاء جديد', `
+    <div class="space-y-2.5 text-xs">
+      <input id="ndCat" type="text" class="w-full rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] px-3 py-2 outline-none" placeholder="التصنيف (مثلاً: أدعية شخصية)" value="أدعية شخصية" />
+      <textarea id="ndText" rows="3" class="w-full rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] p-3 text-sm outline-none" placeholder="اكتب الدعاء هنا..."></textarea>
+      <button id="ndSave" class="os-btn w-full py-2.5 text-sm">حفظ الدعاء</button>
+    </div>
+  `);
+  document.getElementById('ndSave').onclick = () => {
+    const txt = document.getElementById('ndText').value.trim();
+    if (!txt) return toast('اكتب الدعاء أولاً.', 'err');
+    state.duas.unshift({ id: 'du_' + Date.now(), cat: document.getElementById('ndCat').value.trim() || 'عام', text: txt });
+    saveState(); renderDuas(); closeModal(); toast('تمت إضافة الدعاء!');
+  };
+};
+
+initQuranSelect();
+renderDuas();

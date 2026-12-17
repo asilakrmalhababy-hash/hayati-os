@@ -248,6 +248,41 @@
           </div>
         </div>
 
+        <!-- Live Quran Reader (All 114 Surahs via Al-Quran Cloud API) -->
+        <div class="os-card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold">📗 قارئ القرآن الكريم (مباشر)</h3>
+              <p class="text-xs text-[var(--text-muted)]">اقرأ السور كاملة داخل الموقع مع حفظ آخر سورة</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnQuranFontMinus" class="os-btn-ghost px-2.5 py-1 text-xs font-bold">A-</button>
+              <button id="btnQuranFontPlus" class="os-btn-ghost px-2.5 py-1 text-xs font-bold">A+</button>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <select id="quranSurahSelect" class="flex-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] px-3 py-2 text-xs sm:text-sm outline-none focus:border-[var(--accent)]"></select>
+            <button id="btnLoadSurah" class="os-btn px-4 py-2 text-xs sm:text-sm shrink-0">عرض السورة</button>
+          </div>
+          <div id="quranReaderMeta" class="text-[11px] text-[var(--accent)] font-bold hidden"></div>
+          <div id="quranReaderBox" class="max-h-96 overflow-y-auto custom-scroll rounded-xl bg-[var(--bg-elevated)]/65 border border-[var(--border)] p-4 leading-[2.2] text-right text-lg" dir="rtl">
+            <div class="text-xs text-[var(--text-muted)] text-center py-6">اختر السورة واضغط "عرض السورة" للقراءة مباشرة (يحتاج إنترنت لتحميل نص السورة).</div>
+          </div>
+        </div>
+
+        <!-- Duas Library inside the app -->
+        <div class="os-card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold">🤲 مكتبة الأدعية اليومية</h3>
+              <p class="text-xs text-[var(--text-muted)]">اقرأ أدعيتك وأضف ما تحب منها</p>
+            </div>
+            <button id="btnAddCustomDua" class="os-btn-ghost px-3 py-1.5 text-xs font-bold">+ دعاء جديد</button>
+          </div>
+          <div id="duaCatsBar" class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1"></div>
+          <div id="duasList" class="space-y-2.5"></div>
+        </div>
+
         <!-- Digital Tasbeeh & Daily Adhkar -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="os-card p-4 sm:p-5 text-center space-y-3">
