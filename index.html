@@ -490,6 +490,33 @@
               </div>
               <div class="flex items-center justify-between gap-3 text-xs">
                 <div>
+                  <div class="font-bold">خصم النقاط عند التأخير</div>
+                  <div class="text-[10px] text-[var(--text-muted)]">يخصم 10 XP مرة واحدة لو تأخرت المهمة أكثر من 45 دقيقة</div>
+                </div>
+                <label class="ios-switch"><input id="toggleAutoPenalty" type="checkbox" /><span class="ios-slider"></span></label>
+              </div>
+              <div class="flex items-center justify-between gap-3 text-xs">
+                <div>
+                  <div class="font-bold">التصفير التلقائي لبداية اليوم</div>
+                  <div class="text-[10px] text-[var(--text-muted)]">يصفر يومك تلقائياً الساعة المحددة (مناسب لنومك 1:30)</div>
+                </div>
+                <select id="resetHourSelect" class="rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] px-2 py-1 text-[11px] font-bold outline-none">
+                  <option value="0">12:00 ص</option>
+                  <option value="2">02:00 ص</option>
+                  <option value="3">03:00 ص</option>
+                  <option value="4">04:00 ص</option>
+                  <option value="5">05:00 ص</option>
+                </select>
+              </div>
+              <div class="flex items-center justify-between gap-3 text-xs">
+                <div>
+                  <div class="font-bold">إشعارات الهاتف (النظام)</div>
+                  <div id="notifPermStatus" class="text-[10px] text-[var(--text-muted)]">فعّلها لتصلك تنبيهات التأخير والصلوات</div>
+                </div>
+                <button id="btnEnablePhoneNotif" class="os-btn-ghost px-3 py-1.5 text-[11px] font-bold shrink-0">🔔 تفعيل</button>
+              </div>
+              <div class="flex items-center justify-between gap-3 text-xs">
+                <div>
                   <div class="font-bold">التركيز المتشدد</div>
                   <div class="text-[10px] text-[var(--text-muted)]">ينبهك إذا خرجت من التطبيق أثناء التركيز</div>
                 </div>

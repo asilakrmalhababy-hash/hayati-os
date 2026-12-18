@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hayati-os-v2';
+const CACHE_NAME = 'hayati-os-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -24,18 +24,28 @@ self.addEventListener('activate', event => {
   );
 });
 
+// Network-First: Always fetch latest updates from GitHub Pages, fallback to cache offline!
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request).then(res => {
-        if (res && res.status === 200 && res.type === 'basic') {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(event.request, clone));
-        }
-        return res;
-      }).catch(() => caches.match('./index.html'));
+    fetch(event.request).then(res => {
+      if (res && res.status === 200 && res.type === 'basic') {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then(c => c.put(event.request, clone));
+      }
+      return res;
+    }).catch(() => caches.match(event.request).then(c => c || caches.match('./index.html')))
+  );
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      for (const c of list) {
+        if (c.url && 'focus' in c) return c.focus();
+      }
+      if (clients.openWindow) return clients.openWindow('./');
     })
   );
 });

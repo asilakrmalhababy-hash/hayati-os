@@ -62,6 +62,11 @@ const STORAGE_KEY = 'hayati_os_v1_state';
       glow: true,
       sound: true,
       hardcoreFocus: true,
+      autoPenalty: true,
+      resetHour: 2,
+      lastLogicalDay: '',
+      penalizedToday: [],
+      notifiedToday: [],
       persona: 'friend',
       aiProvider: 'local',
       aiApiKey: '',
@@ -426,6 +431,7 @@ const STORAGE_KEY = 'hayati_os_v1_state';
                 <span class="px-2 py-0.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border)] font-bold">${escapeHtml(t.category)}</span>
                 <span class="px-2 py-0.5 rounded-full ${diffColor[t.difficulty] || diffColor['عادي']} font-bold">${escapeHtml(t.difficulty)}</span>
                 <span class="text-[var(--text-muted)] font-mono">🕒 ${escapeHtml(t.time || 'مرن')}</span>
+                ${(() => { const st = typeof getTaskTimeStatus === 'function' ? getTaskTimeStatus(t) : null; return st ? `<span class="px-1.5 py-0.5 rounded-md ${st.cls}">${st.label}</span>` : ''; })()}
                 <span class="px-1.5 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)] font-bold">+${t.xp} XP</span>
                 ${t.postpones >= 2 ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-400 font-bold">⚠️ تأجلت ${t.postpones}×</span>` : ''}
               </div>
@@ -1750,3 +1756,223 @@ if (btnAddDua) btnAddDua.onclick = () => {
 
 initQuranSelect();
 renderDuas();
+
+
+// === V3 AUTOMATION ENGINE: AUTO DAY ROLLOVER, LIVE TIMING, PENALTIES & PHONE NOTIFICATIONS ===
+function getLogicalDayKey(date = new Date()) {
+  const rh = Number.isFinite(Number(state.resetHour)) ? Number(state.resetHour) : 2;
+  const shifted = new Date(date.getTime() - rh * 3600000);
+  const y = shifted.getFullYear();
+  const m = String(shifted.getMonth() + 1).padStart(2, '0');
+  const d = String(shifted.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function parseTaskMinutes(timeStr) {
+  if (!timeStr || typeof timeStr !== 'string') return null;
+  const match = timeStr.match(/(\d{1,2}):(\d{2})/);
+  if (!match) return null;
+  let hh = Number(match[1]);
+  const mm = Number(match[2]);
+  if (hh > 23 || mm > 59) return null;
+  const rh = Number.isFinite(Number(state.resetHour)) ? Number(state.resetHour) : 2;
+  // Treat late-night hours before resetHour as continuation of current awake day
+  if (hh < rh) hh += 24;
+  return hh * 60 + mm;
+}
+
+function getNowLogicalMinutes() {
+  const now = new Date();
+  let hh = now.getHours();
+  const rh = Number.isFinite(Number(state.resetHour)) ? Number(state.resetHour) : 2;
+  if (hh < rh) hh += 24;
+  return hh * 60 + now.getMinutes();
+}
+
+function getTaskTimeStatus(task) {
+  const tm = parseTaskMinutes(task.time);
+  if (tm === null) return null;
+  const nowM = getNowLogicalMinutes();
+  const diff = nowM - tm; // positive = past due, negative = upcoming
+  if (task.done) {
+    return diff < -15
+      ? { label: '🚀 متقدم!', cls: 'bg-emerald-500/15 text-emerald-400', late: false }
+      : { label: '✓ منجزة', cls: 'bg-emerald-500/10 text-emerald-400', late: false };
+  }
+  if (diff > 45) return { label: `⚠️ متأخرة ${diff} د`, cls: 'bg-rose-500/20 text-rose-400 font-bold', late: true, diff };
+  if (diff >= -15) return { label: '🟢 الآن وقتها', cls: 'bg-amber-500/20 text-amber-300 font-bold', late: false, diff };
+  const rem = Math.abs(diff);
+  const txt = rem >= 60 ? `⏳ بعد ${Math.floor(rem / 60)} س ${rem % 60 ? (rem % 60) + ' د' : ''}` : `⏳ بعد ${rem} د`;
+  return { label: txt, cls: 'bg-sky-500/15 text-sky-300', late: false, diff };
+}
+
+function sendPhoneNotification(title, body, tag = 'hayati-os') {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.ready.then(reg => {
+        reg.showNotification(title, {
+          body,
+          icon: './icons/icon-192.png',
+          badge: './icons/icon-192.png',
+          tag,
+          renotify: true,
+          dir: 'rtl',
+          lang: 'ar'
+        });
+      }).catch(() => {});
+    } else {
+      new Notification(title, { body, icon: './icons/icon-192.png', tag });
+    }
+  } catch (e) {}
+}
+
+function performAutoDayReset(oldDay, newDay) {
+  const pct = calcDayPct();
+  state.history.shift();
+  state.history.push({ day: 'أمس', pct });
+  state.history[state.history.length - 1] = { day: 'اليوم', pct: 0 };
+
+  let streakMsg = '';
+  if (pct >= 50) {
+    state.streak += 1;
+    if (pct >= 80) state.crates += 1;
+    streakMsg = `كفو! أتممت أمس بنسبة ${pct}% وارتفعت سلسلتك إلى ${state.streak} يوم.`;
+  } else if (state.shields > 0) {
+    state.shields -= 1;
+    streakMsg = `درع التجميد حمى سلسلتك (${state.streak} يوم) لأن نسبة أمس كانت ${pct}%.`;
+  } else {
+    state.streak = 1;
+    streakMsg = `بداية جديدة! نسبة أمس كانت ${pct}% — خلنا اليوم أقوى.`;
+  }
+
+  state.todayXp = 0;
+  state.tasks.forEach(t => { if (t.recurring) t.done = false; });
+  state.prayers.items.forEach(p => { p.status = 'pending'; });
+  state.quran.readToday = 0;
+  state.tasbeeh.totalToday = 0;
+  state.adhkar.forEach(d => { d.done = false; });
+  state.boss.hp = state.boss.maxHp;
+  state.boss.defeatedToday = false;
+  state.penalizedToday = [];
+  state.notifiedToday = [];
+  state.lastLogicalDay = newDay;
+  saveState();
+  renderAll();
+  toast(`🌅 بدأ يوم جديد تلقائياً! ${streakMsg}`, 'win');
+  sendPhoneNotification('🌅 يوم جديد في حياتي OS', streakMsg, 'day-rollover');
+}
+
+function checkAutoDayAndTimings() {
+  if (!Array.isArray(state.penalizedToday)) state.penalizedToday = [];
+  if (!Array.isArray(state.notifiedToday)) state.notifiedToday = [];
+
+  const todayKey = getLogicalDayKey();
+  if (!state.lastLogicalDay) {
+    state.lastLogicalDay = todayKey;
+    saveState();
+  } else if (state.lastLogicalDay !== todayKey) {
+    performAutoDayReset(state.lastLogicalDay, todayKey);
+    return;
+  }
+
+  const nowM = getNowLogicalMinutes();
+  let changed = false;
+
+  state.tasks.forEach(t => {
+    if (t.done) return;
+    const tm = parseTaskMinutes(t.time);
+    if (tm === null) return;
+    const diff = nowM - tm;
+
+    // Task starts now notification (once per day)
+    if (diff >= 0 && diff <= 15 && !state.notifiedToday.includes('start_' + t.id)) {
+      state.notifiedToday.push('start_' + t.id);
+      changed = true;
+      sendPhoneNotification(`🟢 وقت مهمة: ${t.title}`, `ابدأ الآن واكسب +${t.xp} XP!`, 'task-start-' + t.id);
+      toast(`🟢 حان وقت: ${t.title}`, 'info');
+    }
+
+    // Overdue penalty (> 45 mins late, once per task per day)
+    if (diff > 45 && !state.penalizedToday.includes(t.id)) {
+      state.penalizedToday.push(t.id);
+      changed = true;
+      if (state.autoPenalty) {
+        const penalty = 10;
+        state.xp = Math.max(0, state.xp - penalty);
+        state.todayXp = Math.max(0, state.todayXp - penalty);
+        toast(`⚠️ تأخرت على "${t.title}" — تم خصم ${penalty} XP`, 'err');
+        sendPhoneNotification(`⚠️ مهمة متأخرة (-${penalty} XP)`, `تأخرت عن "${t.title}" — افتح التطبيق لإنجازها أو تأجيلها.`, 'task-late-' + t.id);
+      } else {
+        sendPhoneNotification(`⏰ تذكير بمهمة متأخرة`, `"${t.title}" ما زالت بانتظارك.`, 'task-late-' + t.id);
+      }
+    }
+  });
+
+  if (changed) {
+    saveState();
+    renderAll();
+  } else {
+    // Keep live countdown badges fresh without full heavy rebuilds
+    renderHome();
+  }
+}
+
+function updateNotifPermLabel() {
+  const el = document.getElementById('notifPermStatus');
+  const btn = document.getElementById('btnEnablePhoneNotif');
+  if (!el || !btn) return;
+  if (typeof Notification === 'undefined') {
+    el.textContent = 'متصفحك الحالي لا يدعم إشعارات النظام';
+    btn.disabled = true;
+    return;
+  }
+  if (Notification.permission === 'granted') {
+    el.textContent = 'مفعّلة ✓ — ستصلك تنبيهات التأخير والصلوات';
+    btn.textContent = '✓ مفعّل';
+  } else if (Notification.permission === 'denied') {
+    el.textContent = 'مرفوضة من إعدادات المتصفح — اسمح بها من Chrome';
+    btn.textContent = 'مرفوضة';
+  } else {
+    el.textContent = 'فعّلها لتصلك تنبيهات التأخير والصلوات';
+    btn.textContent = '🔔 تفعيل';
+  }
+}
+
+const elAutoPen = document.getElementById('toggleAutoPenalty');
+if (elAutoPen) {
+  elAutoPen.checked = state.autoPenalty !== false;
+  elAutoPen.onchange = e => { state.autoPenalty = e.target.checked; saveState(); toast(state.autoPenalty ? 'تم تفعيل خصم التأخير (-10 XP)' : 'تم إيقاف خصم التأخير'); };
+}
+const elResetHr = document.getElementById('resetHourSelect');
+if (elResetHr) {
+  elResetHr.value = String(Number.isFinite(Number(state.resetHour)) ? state.resetHour : 2);
+  elResetHr.onchange = e => {
+    state.resetHour = Number(e.target.value);
+    state.lastLogicalDay = getLogicalDayKey();
+    saveState();
+    toast(`سيبدأ يومك الجديد تلقائياً الساعة ${elResetHr.options[elResetHr.selectedIndex].text}`);
+    renderHome();
+  };
+}
+const btnPhoneNotif = document.getElementById('btnEnablePhoneNotif');
+if (btnPhoneNotif) {
+  btnPhoneNotif.onclick = async () => {
+    if (typeof Notification === 'undefined') return toast('متصفحك لا يدعم إشعارات الهاتف.', 'err');
+    try {
+      const perm = await Notification.requestPermission();
+      updateNotifPermLabel();
+      if (perm === 'granted') {
+        toast('🔔 تم تفعيل إشعارات الهاتف!', 'win');
+        sendPhoneNotification('🎉 إشعارات حياتي OS جاهزة', 'سننبهك وقت المهام المتأخرة والصلوات وبداية كل يوم جديد.', 'test-notif');
+      } else {
+        toast('لم يتم منح إذن الإشعارات.', 'err');
+      }
+    } catch (e) {}
+  };
+}
+updateNotifPermLabel();
+
+// Check immediately on boot + every 60 seconds
+setTimeout(checkAutoDayAndTimings, 1200);
+setInterval(checkAutoDayAndTimings, 60000);
